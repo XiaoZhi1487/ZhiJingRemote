@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">ZhiJingRemote</string>
+
+    <!-- 连接 -->
+    <string name="title_connection">飞控连接（ESP32 DroneBridge）</string>
+    <string name="hint_host">飞控 IP</string>
+    <string name="hint_port">端口</string>
+    <string name="default_host">192.168.2.1</string>
+    <string name="default_port">5760</string>
+    <string name="action_connect">连接飞控</string>
+    <string name="action_disconnect">断开连接</string>
+    <string name="action_cancel_connect">取消连接</string>
+    <string name="status_not_connected">未连接</string>
+    <string name="status_connected_ok">已连接 · 心跳正常</string>
+    <string name="status_connected_no_heartbeat">已连接 · 无心跳（失联？）</string>
+    <string name="telemetry_waiting">等待飞控数据...</string>
+
+    <!-- 区块标题 -->
+    <string name="title_dashboard">遥测仪表盘</string>
+    <string name="title_sticks">虚拟摇杆（左 CH1 转向 / 右 CH3 前后）</string>
+    <string name="title_aux">辅助通道（&gt;1700 开 / &lt;1300 关）</string>
+    <string name="title_commands">命令（COMMAND_LONG）</string>
+    <string name="title_log">日志</string>
+
+    <!-- 辅助通道 -->
+    <string name="btn_pump_on">气泵:开 (CH5)</string>
+    <string name="btn_pump_off">气泵:关 (CH5)</string>
+    <string name="btn_brush_on">毛刷:开 (CH6)</string>
+    <string name="btn_brush_off">毛刷:关 (CH6)</string>
+    <string name="btn_obstacle_on">越障:开 (CH7)</string>
+    <string name="btn_obstacle_off">越障:关 (CH7)</string>
+    <string name="btn_adsorb_on">预吸附:开 (CH8)</string>
+    <string name="btn_adsorb_off">预吸附:关 (CH8)</string>
+
+    <!-- 命令 -->
+    <string name="btn_arm">解锁</string>
+    <string name="btn_disarm">上锁</string>
+    <string name="btn_mode_manual">切 MANUAL</string>
+    <string name="btn_mode_hold">切 HOLD</string>
+    <string name="dialog_arm_title">解锁确认</string>
+    <string name="dialog_arm_message">即将向飞控发送解锁命令。\n请确认：机器人已建立吸附、人员与设备远离。</string>
+    <string name="dialog_arm_confirm">确认解锁</string>
+    <string name="dialog_cancel">取消</string>
+
+    <!-- 遥测文本 -->
+    <string name="armed_yes">已解锁(ARMED)</string>
+    <string name="armed_no">未解锁(DISARMED)</string>
+    <string name="value_na">N/A</string>
+    <string name="fmt_armed_state">解锁状态: %1$s</string>
+    <string name="fmt_mode">模式(custom_mode): %1$s</string>
+    <string name="fmt_voltage">电压: %1$s</string>
+    <string name="fmt_volts">%1$.2f V</string>
+    <string name="fmt_attitude">姿态 roll/pitch/yaw: %1$.1f / %2$.1f / %3$.1f °</string>
+    <string name="fmt_vfr">VFR 高度/速度/航向: %1$.1f m / %2$.1f m/s / %3$.0f °</string>
+    <string name="fmt_link_info">WiFi 信号: %1$s\n心跳频率: %2$s\n最近心跳: %3$s</string>
+    <string name="fmt_link_info_short">WiFi 信号: %1$s\n心跳频率: %2$s</string>
+    <string name="fmt_wifi_dbm">%1$d dBm</string>
+    <string name="fmt_ago">%1$d ms 前</string>
+    <string name="fmt_channel_line">CH1:%1$d  CH3:%2$d  CH5:%3$d  CH6:%4$d  CH7:%5$d  CH8:%6$d</string>
+
+    <!-- 自绘 View -->
+    <string name="battery_na">电压 N/A</string>
+    <string name="fmt_battery">%1$.2fV/芯 · %2$dS</string>
+    <string name="attitude_no_data">无姿态数据</string>
+
+    <!-- 提示与日志 -->
+    <string name="low_voltage_warning">电压偏低: %1$s，请尽快返航/降落</string>
+    <string name="log_not_connected">未连接，无法发送命令</string>
+    <string name="log_stale_heartbeat">心跳不新鲜（飞控可能离线），已取消该命令</string>
+    <string name="log_endpoint_empty">地址/端口不能为空</string>
+    <string name="log_port_invalid">端口格式错误（1~65535）</string>
+    <string name="log_connecting">正在连接 %1$s:%2$d ...</string>
+    <string name="log_connected">已连接飞控 %1$s</string>
+    <string name="log_background_safe">已切到后台：摇杆回中、辅助通道全部关闭</string>
+</resources>

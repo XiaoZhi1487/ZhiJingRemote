@@ -1,0 +1,29 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# 签名材料不入库
+keystore.properties
+*.jks
+*.keystore
+
+# Python 缓存
+__pycache__/
+*.pyc
+.venv/
+
+# 系统与编辑器临时文件
+Thumbs.db
+*.swp

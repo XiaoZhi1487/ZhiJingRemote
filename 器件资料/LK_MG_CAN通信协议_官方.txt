@@ -1,0 +1,778 @@
+1
+SHANGHAILINGKONGTECHNOLOGYCO.,LTD
+CANPROTOCOLV2.35
+2
+Catalog
+1.CANbusparameters ........................................................................................................................... 5
+2.Singlemotorcommand .................................................................................................................................. 5
+1.Motoroffcommand ......................................................................................................................................5
+2.Motoroncommand ...................................................................................................................................... 5
+3.Motorstopcommand ....................................................................................................................................6
+4.Openloopcontrolcommand(ThecommandcanonlybeappliedtoMSseriesmotor) ..............................6
+5.Torqueclosedloopcontrolcommand(thecommandcanonlybeappliedtoMF,MH,MGseries) ..............7
+6.Speedclosedloopcontrolcommand ............................................................................................................ 8
+7.Multiloopanglecontrolcommand1(1frame) ............................................................................................ 8
+8.Multiloopanglecontrolcommand2(1frame) ............................................................................................ 9
+9.Singleloopanglecontrol1(1frame) ..........................................................................................................10
+10.Singleloopanglecontrol2(1frame) ........................................................................................................10
+11.Incrementanglecontrolcommand1(1frame) .......................................................................................... 11
+12.Incrementanglecontrolcommand2(1frame) ......................................................................................... 11
+13.ReadPIDparametercommand(1frame) ..................................................................................................12
+14.WritePIDparameterstoRAMcommand(1frame) ................................................................................ 13
+15.WritePIDparameterstoROMcommand(1frame) ................................................................................. 13
+16.Readaccelerationcommand(1frame) ......................................................................................................13
+17.WriteaccelerationtoRAMcommand(1frame) .......................................................................................14
+18.Readencodercommand(1frame) ............................................................................................................14
+19.WriteencodervaluetoROMasthemotorzeropointcommand(1frame) ..............................................15
+20.WritecurrentpositiontoROMasthemotorzeropointcommand(1frame) ........................................... 15
+21.Readmultiangleloopcommand(1frame) ............................................................................................... 16
+22.Readsingleangleloopcommand(1frame) ..............................................................................................16
+23.Clearmotorangleloopcommand(1frame)Notyetunavailable .............................................................. 17
+24.Readmotorstate1anderrorstatecommand(1frame) ............................................................................ 17
+25.Clearmotorerrorstate(1frame) ...............................................................................................................18
+26.Readmotorstate2command(1frame) .................................................................................................... 19
+27.Readmotorstate3command(1frame) ................................................................................................... 20
+3
+3.Multimotorcommand ................................................................................................................................. 20
+1.Multimotortorqueclosedloopcontrolcommand(1frame) ..................................................................... 21
+4
+Disclaimer
+Thank you for purchasing motor and driver integrated system from Shanghai LingKong Technology Co.,Ltd.
+Please read this statement carefully before using our product. Please read this statement carefully before using.It’s
+considered to be the recognition and acceptance of the entire statement once using.Please ensure all the manual,relevant
+laws,regulations and policies arestrictly observed when you operate the product.The user take responsibility for his own
+behavior during the process.We will not be liable for any loss caused by improper use,improper installation and
+modificationbyusers.
+LK-TECH is a trademark of Shanghai LingKong Technology Co.,Ltd.The product names, brands, etc. appearing in this
+articlearetrademarksorregisteredtrademarksbelongtothecompany.
+ThisproductandmanualcopyrightbelongtoLK-TECH.Reproductioninanyformmaynotbemadewithoutpermission.
+ThefinalinterpretationofthestatementisownedbyShanghaiLingkongTechnologyCo.,Ltd.
+5
+1.CAN bus parameters
+Interface:CAN
+Baudrate:(Normalmode,singlemotorcommand):
+1Mbps(default)
+500kbps
+250kbps
+125kbps
+100kbps
+Baudrate(broadcastmode,multimotorcommand):
+1Mbps
+500kbps
+2.Single motor command
+Up to 32 (depending onthe bus load) can bemounted onthe same bus, in order to prevent busconflicts,
+eachdriverneedstosetadifferentID,IDnumber1~32.
+The master sends a single-motor command frame to the bus, and the corresponding ID motor executes
+after receiving the command, and sends a reply frame with the same ID to the master after a period of time
+(within0.25ms).Thecommandframeandreplyframemessageformatareasfollows:
+Identifier:0x140+ID(1~32)
+Frameformat:dataframe
+Frametype:standardframe
+DLC:8bytes
+1. Motor off command
+Switch the motor from the on state (the default state after power-on) to the off state, clear motor
+turns and the earlier command. The LED changes from always on to slow flashing. The motor can still
+replytocommands,butwillnotperformactions.
+Data field Instruction Data
+DATA[0] Commandbyte 0x80
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond
+Sameasthehostsendingcommand.
+2. Motor on command
+Swift the motor from off state to on state, LED changes from slow flashing to always on.We can
+sendcommandstocontrolthemotornow.
+6
+Data field Instruction Data
+DATA[0] Commandbyte 0x88
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond
+Sameasthehostsendingcommand.
+3. Motor stop command
+Stopmotorbutdon’tclearthemotorstate.Sendcommandsagaincancontrolthemotor.
+Data field Instruction Data
+DATA[0] Commandbyte 0x81
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Sameasthehostsendingcommand.
+4. Open loop control command( The command can only be applied to MS series motor)
+Hostsendcommandstocontroltheopenloopvoltage.PowerControlvalueisint16_t,rangeis-850~
+850,(Motorcurrentandtorqueisdifferentdependsonmotor).
+Data field Instruction Data
+DATA[0] Commandbyte 0xA0
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] PowerControllowbyte DATA[4]=*(uint8_t*)(&powerControl)
+DATA[5] PowerControlhighbyte DATA[5]=*((uint8_t*)(&powerControl)+1)
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Remark:
+1. Inthiscommand,powerControlvalueisn’tlimitedbyMaxPowerinLKmotortool.
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+7
+1. Motortemperature,int8_t,1℃/LSB.
+2. Motoroutputpower,int16_t,rangeis-850~850.
+3. Motorspeed,int16_t,1dps/LSB.
+4. Encoderposition,uint16_t,15bitencoderrangeis0~32767;18bitencoderrangeis
+0~65535(keepinghigh16bit,Omitthelower2bit).
+Data field Instruction Data
+DATA[0] Commandbyte 0xA0
+DATA[1] Motortemperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] Torquecurrentlowbyte DATA[2]=*(uint8_t*)(&power)
+DATA[3] Torquecurrenthighbyte DATA[3]=*((uint8_t*)(&power)+1)
+DATA[4] Speedlowbyte DATA[4]=*(uint8_t*)(&speed)
+DATA[5] Speedhighbyte DATA[5]=*((uint8_t*)(&speed)+1)
+DATA[6] Encoderpositionlowbyte DATA[6]=*(uint8_t*)(&encoder)
+DATA[7] Encoderpositionhighbyte DATA[7]=*((uint8_t*)(&encoder)+1)
+5. Torque closed loop control command(the command can only be applied to MF,MH,MG series)
+Hostsendcommandstocontrolthetorquecurrentoutput,iqControlvalueisint16_t,rangeis-2048~
+2048, corresponding MF motor actual torque current range is -16.5A~16.5A, corresponding MG motor
+actual torque current range is -33A~33A. The bus current and the actual torque of the motor vary from
+motortomotor.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA1
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Torque current control value
+lowbyte
+DATA[4]=*(uint8_t*)(&iqControl)
+DATA[5] Torque current control value
+highbyte
+DATA[5]=*((uint8_t*)(&iqControl)+1)
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Remark:
+1. Inthiscommand,iqControlisnotlimitedbyMaxTorqueCurrentofLKmotortool.
+Driver respond
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. Motortemperature,int8_t,1℃/LSB.
+2. Motortorquecurrentvalueiq,int16_t,rangeis-2048~2048,correspondingMFmotoractual
+torquecurrentrangeis-16.5A~16.5A,correspondingMGmotoractualtorquecurrentrange
+is-33A~33A.
+3. Motorspeed,int16_t,1dps/LSB.
+4. Encoderposition,uint16_t,14bitencoderrangeis0~16383;15bitencoderrangeis0~32767;18bit
+encoderrangeis0~65535(keepinghigh16bit,Omitthelower2bit).
+8
+Data field Instruction Data
+DATA[0] Commandbyte 0xA1
+DATA[1] Temperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] Torquecurrentlowbyte DATA[2]=*(uint8_t*)(&iq)
+DATA[3] Torquecurrenthighbyte DATA[3]=*((uint8_t*)(&iq)+1)
+DATA[4] Motorspeedlowbyte DATA[4]=*(uint8_t*)(&speed)
+DATA[5] Motorspeedhighbyte DATA[5]=*((uint8_t*)(&speed)+1)
+DATA[6] Encoderpositionlowbyte DATA[6]=*(uint8_t*)(&encoder)
+DATA[7] Encoderpositionhighbyte DATA[7]=*((uint8_t*)(&encoder)+1)
+6. Speed closed loop control command
+Host send commands to control motor speed. SpeedControl value is int32_t, corresponding actual
+speedis0.01dps/LSB.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA2
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Speedcontrollowbyte DATA[4]=*(uint8_t*)(&speedControl)
+DATA[5] Speedcontrol DATA[5]=*((uint8_t*)(&speedControl)+1)
+DATA[6] Speedcontrol DATA[6]=*((uint8_t*)(&speedControl)+2)
+DATA[7] Speedcontrolhighbyte DATA[7]=*((uint8_t*)(&speedControl)+3)
+Remark:
+1. Inthiscommand,speedcontrolislimitedbyMaxspeedvalueinLKmotortool.
+2. Inthiscontrolmode,maxaccelerationislimitedbyMaxAccelerationinLKmotortool.
+3. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentinLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerinLKmotor
+tool.
+Driver respond(1 frame)
+Motorrespondafterreceivingthehostcommand.MSmotorresponddataissameasopenloop
+controlcommand(onlycommandbyteisdifferent,it’s0xA2).MF/MH/MGmotorresponddataissame
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA2).
+7. Multi loop angle control command 1(1 frame)
+Hostsendthiscommandtocontrolthepositionofthemotor(Multiturnangle).anglecontrolis
+int32_t,correspondingactualpositionis0.01degree/LSB,i.e36000correspondingto360°,motorspin
+directionisdeterminedbythedifferencebetweenthetargetpositionandthecurrentposition.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA3
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+9
+DATA[4] Anglecontrollowbyte DATA[4]=*(uint8_t*)(&angleControl)
+DATA[5] Anglecontrol DATA[5]=*((uint8_t*)(&angleControl)+1)
+DATA[6] Anglecontrol DATA[6]=*((uint8_t*)(&angleControl)+2)
+DATA[7] Anglecontrolhighbyte DATA[7]=*((uint8_t*)(&angleControl)+3)
+Remark:
+1. Inthiscommand,anglecontrolislimitedbyMaxAnglevalueinLKmotortool.
+2. Inthiscommand,maxspeedislimitedbyMaxSpeedinLKmotortool.
+3. Inthiscontrolmode,maxaccelerationislimitedbyMaxAccelerationinLKmotortool.
+4. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentinLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerinLKmotor
+tool.
+Driver respond(1 frame)
+Motorrespondafterreceivingthehostcommand.MSmotorresponddataissameasopenloop
+controlcommand(onlycommandbyteisdifferent,it’s0xA3).MF/MH/MGmotorresponddataissame
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA3).
+8. Multi loop angle control command 2(1 frame)
+Hostsendthiscommandtocontrolthepositionofthemotor(Multiturnangle).
+1. angleControl is int32_t,corresponding actual position is 0.01degree/LSB, i.e 36000
+corresponding to 360°, motor spin direction is determined by the difference between the target
+positionandthecurrentposition.
+2. maxSpeed limit the max speed, it is uint16_t, corresponding actual speed is 1dps/LSB, i.e 360
+correspondingto360dps.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA4
+DATA[1] NULL 0x00
+DATA[2] Speedlimitlowbyte DATA[2]=*(uint8_t*)(&maxSpeed)
+DATA[3] Speedlimithighbyte DATA[3]=*((uint8_t*)(&maxSpeed)+1)
+DATA[4] Anglecontrollowbyte DATA[4]=*(uint8_t*)(&angleControl)
+DATA[5] Anglecontrol DATA[5]=*((uint8_t*)(&angleControl)+1)
+DATA[6] Anglecontrol DATA[6]=*((uint8_t*)(&angleControl)+2)
+DATA[7] Anglecontrolhighbyte DATA[7]=*((uint8_t*)(&angleControl)+3)
+Remark:
+1. Inthiscommand,angleControlvalueislimitedbyMaxAngleofLKmotortool.
+2. Inthiscontrolmode,maxaccelerationofmotorislimitedbyMaxaccelerationofLK
+motortool.
+3. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentofLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerofLKmotor
+tool.
+Driver respond(1 frame)
+Motor respond after receiving the host command.MS motor respond data is same as open loop
+control command(only command byte is different, it’s 0xA4). MF/MH/MG motor respond data is same
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA4).
+10
+9. Single loop angle control 1(1 frame)
+Hostsendthiscommandtocontrolthepositionofthemotor(Singleturnangle)
+1. spinDirection for motor spin direction setting, is uint8_t, 0x00 means clockwise,0x01 means
+counterclockwise.
+2. angleControl is uint32_t, corresponding actual position is 0.01degree/LSB, i.e 36000 means
+360°.
+Data
+field
+Instruction Data
+DATA[0] Commandbyte 0xA5
+DATA[1] Spindirectionbyte DATA[1]=spinDirection
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Anglecontrol1(bit0:bit7) DATA[4]=*(uint8_t*)(&angleControl)
+DATA[5] Anglecontrol2(bit8:bit15) DATA[5]=*((uint8_t*)(&angleControl)+1)
+DATA[6] Anglecontrol3(bit16:bit23) DATA[6]=*((uint8_t*)(&angleControl)+2)
+DATA[7] Anglecontrol4(bit24:bit31) DATA[7]=*((uint8_t*)(&angleControl)+3)
+Remark:
+1. Inthiscommand,maxspeedofmotorislimitedbytheMaxspeedofLKmotortool.
+2. Inthiscontrolmode,maxaccelerationofmotorislimitedbyMaxAccelerationofLK
+motortool.
+3. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentofLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerofLKmotor
+tool.
+Driver respond(1 frame)
+Motor respond after receiving the host command.MS motor respond data is same as open loop
+control command(only command byte is different, it’s 0xA5). MF/MH/MG motor respond data is same
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA5).
+10. Single loop angle control 2(1 frame)
+Hostsendthiscommandtocontrolthepositionofthemotor(singleturnangle).
+1. .spinDirection for motor spin direction setting, is uint8_t, 0x00 means clockwise,0x01 means
+counterclockwise
+2. angleControl is uint32_t, corresponding actual position is 0.01degree/LSB, i.e 36000 means
+360°.
+3. maxSpeedisuint16_t,correspondingactualspeedis1dps/LSB,i.e360means360dps.
+Data
+field
+Instruction Data
+DATA[0] Commandbyte 0xA6
+DATA[1] Spindirectionbyte DATA[1]=spinDirection
+DATA[2] Speedlimitbyte1(bit0:bit7) DATA[2]=*(uint8_t*)(&maxSpeed)
+DATA[3] Speed limit byte2 (bit8:
+bit15)
+DATA[3]=*((uint8_t*)(&maxSpeed)+1)
+DATA[4] Angle control byte1 (bit0:
+bit7)
+DATA[4]=*(uint8_t*)(&angleControl)
+11
+DATA[5] Angle control byte2 (bit8:
+bit15)
+DATA[5]=*((uint8_t*)(&angleControl)+1)
+DATA[6] Angle control byte3 (bit16:
+bit23)
+DATA[6]=*((uint8_t*)(&angleControl)+2)
+DATA[7] Angle control byte4 (bit24:
+bit31)
+DATA[7]=*((uint8_t*)(&angleControl)+3)
+Remark:
+1. Inthiscontrolmode,maxaccelerationofmotorislimitedbyMaxAccelerationofLK
+motortool.
+2. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentofLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerofLKmotortool.
+Driver respond(1 frame)
+Motor respond after receiving the host command.MS motor respond data is same as open loop
+control command(only command byte is different, it’s 0xA6). MF/MH/MG motor respond data is same
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA6).
+11. Increment angle control command1(1 frame)
+Hostsendcommandstocontroltheincrementangleofthemotor.
+angleIncrement is int32_t, corresponding actual position is 0.01degree/LSB, i.e 36000
+correspondingto360°,motorspindirectionisdeterminedbythesymbolofparameter.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA7
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Anglecontrollowbyte DATA[4]=*(uint8_t*)(&angleIncrement)
+DATA[5] Anglecontrol DATA[5]=*((uint8_t*)(&angleIncrement)+1)
+DATA[6] Anglecontrol DATA[6]=*((uint8_t*)(&angleIncrement)+2)
+DATA[7] Anglecontrolhighbyte DATA[7]=*((uint8_t*)(&angleIncrement)+3)
+Remark:
+1. Inthiscommand,maxspeedofmotorislimitedbytheMaxspeedofLKmotortool.
+2. Inthiscontrolmode,maxaccelerationofmotorislimitedbyMaxAccelerationofLK
+motortool.
+3. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentofLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerofLKmotortool.
+Driver respond(1 frame)
+Motor respond after receiving the host command.MS motor respond data is same as open loop
+control command(only command byte is different, it’s 0xA7). MF/MH/MG motor respond data is same
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA7).
+12. Increment angle control command 2(1 frame)
+Hostsendcommandstocontroltheincrementangleofthemotor.
+1. angleIncrement is int32_t, corresponding actual position is 0.01degree/LSB, i.e 36000
+correspondingto360°,motorspindirectionisdeterminedbythesymbolofparameter.
+12
+2. maxSpeedisuint32_t,correspondingactualspeedis1dps/LSB,i.e360means360dps.
+Data field Instruction Data
+DATA[0] Commandbyte 0xA8
+DATA[1] NULL 0x00
+DATA[2] Speedlimitlowbyte DATA[2]=*(uint8_t*)(&maxSpeed)
+DATA[3] Speedlimithighbyte DATA[3]=*((uint8_t*)(&maxSpeed)+1)
+DATA[4] Anglecontrollowbyte DATA[4]=*(uint8_t*)(&angleIncrement)
+DATA[5] Anglecontrol DATA[5]=*((uint8_t*)(&angleIncrement)+1)
+DATA[6] Anglecontrol DATA[6]=*((uint8_t*)(&angleIncrement)+2)
+DATA[7] Angle control high
+byte
+DATA[7]=*((uint8_t*)(&angleIncrement)+3)
+Remark:
+1. Inthiscontrolmode,maxaccelerationofmotorislimitedbyMaxAccelerationofLK
+motortool.
+2. Inthiscontrolmode,maxtorquecurrentofMF/MH/MGmotorislimitedbyMaxTorque
+CurrentofLKmotortool.MaxpowerofMSmotorislimitedbyMaxPowerofLKmotortool.
+Driver respond(1 frame)
+Motor respond after receiving the host command.MS motor respond data is same as open loop
+control command(only command byte is different, it’s 0xA8). MF/MH/MG motor respond data is same
+astoqueclosedloopcontrolcommand(onlycommandbyteisdifferent,it’s0xA8).
+13. Read PID parameter command(1 frame)
+HostsendthiscommandtoreadcurrentmotorPIDparameters.
+Data field Instruction Data
+DATA[0] Commandbyte 0x30
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+DriverresponddataincludesPIparametersofposition/speed/toqueloop.
+Data field Instruction Data
+DATA[0] Commandbyte 0x30
+DATA[1] NULL 0x00
+DATA[2] PositionloopPparameter DATA[2]=anglePidKp
+DATA[3] PositionloopIparameter DATA[3]=anglePidKi
+DATA[4] SpeedloopPparameter DATA[4]=speedPidKp
+DATA[5] SpeedloopIparameter DATA[5]=speedPidKi
+DATA[6] ToqueloopPparameter DATA[6]=iqPidKp
+DATA[7] ToqueloopIparameter DATA[7]=iqPidKi
+13
+14. Write PID parameters to RAM command (1 frame)
+HostsendthiscommandtowritePIDparameterstoRAM,parameterareinvalidwhenpoweroff.
+DATA[0] Commandbyte 0x31
+DATA[1] NULL 0x00
+Data field
+Instruction Data
+DATA[2] PositionloopPparameter DATA[2]=anglePidKp
+DATA[3] PositionloopIparameter DATA[3]=anglePidKi
+DATA[4] SpeedloopPparameter DATA[4]=speedPidKp
+DATA[5] SpeedloopIparameter DATA[5]=speedPidKi
+DATA[6] ToqueloopPparameter DATA[6]=iqPidKp
+DATA[7] ToqueloopIparameter DATA[7]=iqPidKi
+Driver respond(1 frame)
+Driverrespondafterreceivingthecommand.Respondingcommandissameasreceiving.
+15. Write PID parameters to ROM command(1 frame)
+HostsentthiscommandtowritePIDparamterstoROM,parametersarevalidwhenpoweroff.
+Data field Instruction Data
+DATA[0] Commandbyte 0x32
+DATA[1] NULL 0x00
+DATA[2] PositionloopPparameter DATA[2]=anglePidKp
+DATA[3] PositionloopIparameter DATA[3]=anglePidKi
+DATA[4] SpeedloopPparameter DATA[4]=speedPidKp
+DATA[5] SpeedloopIparameter DATA[5]=speedPidKi
+DATA[6] ToqueloopPparameter DATA[6]=iqPidKp
+DATA[7] ToqueloopIparameter DATA[7]=iqPidKi
+Driver respond(1 frame)
+Driverrespondafterreceivingthecommand.Respondingcommandissameasreceiving.
+16. Read acceleration command(1 frame)
+Hostsentthiscommandtoreadmotoraccelerationparameter.
+Data field Instruction Data
+DATA[0] Commandbyte 0x33
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+14
+Driverresponddataincludesaccelerationdata.DataAccelisint32_t,unitis1dps/s
+Data field Instruction Data
+DATA[0] Commandbyte 0x33
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Accelerationlowbyte1 DATA[4]=*(uint8_t*)(&Accel)
+DATA[5] Accelerationbyte2 DATA[5]=*((uint8_t*)(&Accel)+1)
+DATA[6] Accelerationbyte3 DATA[6]=*((uint8_t*)(&Accel)+2)
+DATA[7] Accelerationbyte4 DATA[7]=*((uint8_t*)(&Accel)+3)
+17. Write acceleration to RAM command(1 frame)
+Host send commands to write acceleration to RAM.Parameter are invalid when power off. DataAccel is
+int32_t,unitis1dps/s
+Data field Instruction Data
+DATA[0] Commandbyte 0x34
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Accelerationlowbyte1 DATA[4]=*(uint8_t*)(&Accel)
+DATA[5] Accelerationbyte2 DATA[5]=*((uint8_t*)(&Accel)+1)
+DATA[6] Accelerationbyte3 DATA[6]=*((uint8_t*)(&Accel)+2)
+DATA[7] Accelerationbyte4 DATA[7]=*((uint8_t*)(&Accel)+3)
+Driver respond(1 frame)
+Driverrespondafterreceivingthecommand.Respondingcommandissameasreceiving.
+18. Read encoder command (1 frame)
+Hostsendcommandstoreadcurrentencoderposition.
+Data field Instruction Data
+DATA[0] Commandbyte 0x90
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. encoder(uint16_t,14bitencoderrangeis0~16383),isencoderrawvalueminusencoderoffset
+value.
+15
+2. encoderRaw(uint16_t,14bitencoderrangeis0~16383).
+3. encoderOffset(uint16_t,14bitencoderrangeis0~16383).Thispointistheinitialzeroposition
+ofthemotor.
+Data field Instruction Data
+DATA[0] Commandbyte 0x90
+DATA[1] NULL 0x00
+DATA[2] Encoderlowbyte DATA[2]=*(uint8_t*)(&encoder)
+DATA[3] Encoderhighbyte DATA[3]=*((uint8_t*)(&encoder)+1)
+DATA[4] Encoder raw position low
+byte
+DATA[4]=*(uint8_t*)(&encoderRaw)
+DATA[5] Encoderrawpositionhigh
+byte
+DATA[5]=*((uint8_t*)(&encoderRaw)+1)
+DATA[6] Encoderoffsetlowbyte DATA[6]=*(uint8_t*)(&encoderOffset)
+DATA[7] Encoderoffsethighbyte DATA[7]=*((uint8_t*)(&encoderOffset)+1)
+19. Write encoder value to ROM as the motor zero point command(1 frame)
+Host send this command to set encoder offset. EncoderOffset is uint16_t,14bit encoder range is
+0~16383.
+Data field Instruction Data
+DATA[0] Commandbyte 0x91
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] Encoderoffsetlowbyte DATA[6]=*(uint8_t*)(&encoderOffset)
+DATA[7] Encoderoffsethighbyte DATA[7]=*((uint8_t*)(&encoderOffset)+1)
+Driver respond(1 frame)
+Driverrespondafterreceivingthecommand.Respondingcommandissameasreceiving.
+20. Write current position to ROM as the motor zero point command(1 frame)
+WritemotorencodercurrentpositiontoROMastheinitialposition.
+Remark:
+1．Thecommandwillbevalidonlyafterresetpower.
+2．This command will write the zero point to the driver's ROM, multiple writes will affect the
+chiplife,andfrequentuseisnotrecommended.
+Data field Instruction Data
+DATA[0] Commandbyte 0x19
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+16
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Driverrespondafterreceivecommandsfromhost.EncoderOffsetis0bias.
+Data field Instruction Data
+DATA[0] Commandbyte 0x19
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] EncoderOffsetlowbyte DATA[6]=*(uint8_t*)(&encoderOffset)
+DATA[7] EncoderOffsethighbyte DATA[7]=*((uint8_t*)(&encoderOffset)+1)
+21. Read multi angle loop command(1 frame)
+Hostsendthiscommandtoreadcurrentmotormultiangleabsolutevalue.
+Data field Instruction Data
+DATA[0] Commandbyte 0x92
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. motorAngleisint64_t,positivevaluesrepresentclockwisecumulativeangles,andnegative
+valuesrepresentcounterclockwisecumulativeangles,unit0.01°/LSB.
+Data field Instruction Data
+DATA[0] Commandbyte 0x92
+DATA[1] Anglelowbyte1 DATA[1]=*(uint8_t*)(&motorAngle)
+DATA[2] Anglebyte2 DATA[2]=*((uint8_t*)(&motorAngle)+1)
+DATA[3] Anglebyte3 DATA[3]=*((uint8_t*)(&motorAngle)+2)
+DATA[4] Anglebyte4 DATA[4]=*((uint8_t*)(&motorAngle)+3)
+DATA[5] Anglebyte5 DATA[5]=*((uint8_t*)(&motorAngle)+4)
+DATA[6] Anglebyte6 DATA[6]=*((uint8_t*)(&motorAngle)+5)
+DATA[7] Anglebyte7 DATA[7]=*((uint8_t*)(&motorAngle)+6)
+22. Read single angle loop command(1 frame)
+Hostsendthiscommandtoreadmotorcurrentsingleanglevalue.
+17
+Data field Instruction Data
+DATA[0] Commandbyte 0x94
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. circleAngleismotorsingleloop,isuint32_t,Startingatthezeropointoftheencoder,itincreases
+clockwise,andthevaluereturnsto0whenthezeropointisreachedagain,unitis
+0.01°/LSB,valuerangeis0~36000-1.
+Data field Instruction Data
+DATA[0] Commandbyte 0x94
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] Singleanglelowbyte1 DATA[4]=*(uint8_t*)(&circleAngle)
+DATA[5] Singleanglebyte2 DATA[5]=*((uint8_t*)(&circleAngle)+1)
+DATA[6] Singleanglebyte3 DATA[6]=*((uint8_t*)(&circleAngle)+2)
+DATA[7] Singleanglehighbyte4 DATA[7]=*((uint8_t*)(&circleAngle)+3)
+23. Clear motor angle loop command(1 frame)Not yet unavailable
+This command clear motor multi turn and single turn data and set current position as motor zero
+point.It’sinvalidwhenpoweroff.
+Remark:Thiscommandwillclearallthepositionloopcommandatthesametime.
+Data field Instruction Data
+DATA[0] Commandbyte 0x95
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Driverrespondafterreceivingthehostcommand.Framedataissameasthehostsendingcommand.
+24. Read motor state 1 and error state command(1 frame)
+Thiscommandreadcurrentmotortemperature,voltageanderrorstate.
+18
+Data field Instruction Data
+DATA[0] Commandbyte 0x9A
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. Motortemperature(int8_t,1℃/LSB).
+2. Motorvoltage(uint16_t,0.1V/LSB).
+3. errorState(uint8_t,thebitsrepresentdifferentmotorstates)
+Data field Instruction Data
+DATA[0] Commandbyte 0x9A
+DATA[1] Motortemperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] NULL 0x00
+DATA[3] Voltagelowbyte DATA[3]=*(uint8_t*)(&voltage)
+DATA[4] Voltagehighbyte DATA[4]=*((uint8_t*)(&voltage)+1)
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] Errorstatebyte DATA[7]=errorState
+Remark:
+1. errorStateeachbitspecificstatesheet:
+errorStatebit StateInstruction 0 1
+0 Voltagestate Voltage is
+normal
+UnderVoltageprotect
+1 invalid
+2 invalid
+3 Temperaturestate Temperatureis
+normal
+Overtemperatureprotect
+4 invalid
+5 invalid
+6 invalid
+7 invalid
+25. Clear motor error state(1 frame)
+Thiscommandistoclearmotorcurrenterrorstate.
+Data field Instruction Data
+DATA[0] Commandbyte 0x9B
+DATA[1] NULL 0x00
+19
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. Motortemperature(int8_t,1℃/LSB).
+2. Motorvoltage(uint16_t,0.1V/LSB).
+3. errorState(uint8_t,thebitsrepresentdifferentmotorstates).
+Data field Instruction Data
+DATA[0] Commandbyte 0x9A
+DATA[1] Temperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] NULL 0x00
+DATA[3] Voltagelowbyte DATA[3]=*(uint8_t*)(&voltage)
+DATA[4] Voltagehighbyte DATA[4]=*((uint8_t*)(&voltage)+1)
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] Errorstatebyte DATA[7]=errorState
+Remark:
+1. Errorcan’tbeclearedunlessthemotorstateisbacktonormal.
+2. TakeerrorStateeachbitspecificstatesheetforreference.
+26. Read motor state 2 command(1 frame)
+Thiscommandreadcurrenttemperature,voltage,speedandencoderposition.
+Data field Instruction Data
+DATA[0] Commandbyte 0x9C
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. Temperature(int8_t,1℃/LSB).
+2. Toquecurrentiq(int16_t,rangeis-2048~2048,correspondingactualcurrentis-33A~33A).
+3. Motorspeed(int16_t,1dps/LSB).
+4. Encoderposition(uint16_t,14bitencoderrangeis0~16383).
+20
+Data field Instruction Data
+DATA[0] Commandbyte 0x9C
+DATA[1] Temperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] Torquecurrentlowbyte DATA[2]=*(uint8_t*)(&iq)
+DATA[3] Torquecurrenthighbyte DATA[3]=*((uint8_t*)(&iq)+1)
+DATA[4] Motorspeedlowbyte DATA[4]=*(uint8_t*)(&speed)
+DATA[5] Motorspeedhighbyte DATA[5]=*((uint8_t*)(&speed)+1)
+DATA[6] Encoderpositionlowbyte DATA[6]=*(uint8_t*)(&encoder)
+DATA[7] Encoderpositionhighbyte DATA[7]=*((uint8_t*)(&encoder)+1)
+27. Read motor state 3 command (1 frame)
+Thiscommandreadcurrentmotortemperatureandphasecurrentdata.
+Data field Instruction Data
+DATA[0] Commandbyte 0x9D
+DATA[1] NULL 0x00
+DATA[2] NULL 0x00
+DATA[3] NULL 0x00
+DATA[4] NULL 0x00
+DATA[5] NULL 0x00
+DATA[6] NULL 0x00
+DATA[7] NULL 0x00
+Driver respond(1 frame)
+Motorreplytothehostafterreceivingthecommands.Theframedataincludethefollowing
+parameters:
+1. temperature(int8_t,1℃/LSB)
+2. Aphasecurrent,int16_t,correspondingactualphasecurrentis1A/64LSB.
+3. Bphasecurrent,int16_t,correspondingactualphasecurrentis1A/64LSB.
+4. Cphasecurrent,int16_t,correspondingactualphasecurrentis1A/64LSB.
+Data field Instruction Data
+DATA[0] Commandbyte 0x9D
+DATA[1] Motortemperature DATA[1]=*(uint8_t*)(&temperature)
+DATA[2] Aphasecurrentlowbyte DATA[2]=*(uint8_t*)(&iA)
+DATA[3] Aphasecurrenthighbyte DATA[3]=*((uint8_t*)(&iA)+1)
+DATA[4] Bphasecurrentlowbyte DATA[4]=*(uint8_t*)(&iB)
+DATA[5] Bphasecurrenthighbyte DATA[5]=*((uint8_t*)(&iB)+1)
+DATA[6] Cphasecurrentlowbyte DATA[6]=*(uint8_t*)(&iC)
+DATA[7] Cphasecurrenthighbyte DATA[7]=*((uint8_t*)(&iC)+1)
+3.Multi motor command
+Multi motor command need to send in setting software. Multi motor command and single motor
+21
+commandcan’tbesentatthesametime.
+1. Multi motor torque closed loop control command (1 frame)
+Formatareasfollows:
+Identifier:0x280
+Frameformat:DATA
+Frametype:standardframe
+DLC:8byte
+Motor sendthis commandto control torquecurrentoutput of 4motors at most.iqControl is int16_t,
+range is -2000~ 2000, corresponding actual torque current is -32A~32A( Bus current and motor
+actualtorquearedifferentbasedondifferentmotor)
+MotorIDshouldbe#1~#4andcannotberepeat,correspondingto4torquecurrentofframedata.
+Data field Instruction Data
+DATA[0] Torque current 1 control
+valuelowbyte
+DATA[0]=*(uint8_t*)(&iqControl_1)
+DATA[1] Torque current 1 control
+valuehighbyte
+DATA[1]=*((uint8_t*)(&iqControl_1)+1)
+DATA[2] Torque current 2 control
+valuelowbyte
+DATA[2]=*(uint8_t*)(&iqControl_2)
+DATA[3] Torque current 2 control
+valuehighbyte
+DATA[3]=*((uint8_t*)(&iqControl_2)+1)
+DATA[4] Torque current 3 control
+valuelowbyte
+DATA[4]=*(uint8_t*)(&iqControl_3)
+DATA[5] Torque current 3 control
+valuehighbyte
+DATA[5]=*((uint8_t*)(&iqControl_3)+1)
+DATA[6] Torque current 4 control
+valuelowbyte
+DATA[6]=*(uint8_t*)(&iqControl_4)
+DATA[7] Torque current 4 control
+valuehighbyte
+DATA[7]=*((uint8_t*)(&iqControl_4)+1)
+Driver respond(1 frame)
+Formatareasfollows:
+Identifier:0x140+ID(1~4)
+Frameformat:DATA
+Frametype:standardframe
+DLC:8byte
+Each motor reply in order from ID 1 to ID 4. Respond data of each motor are same as the respond
+dataofsinglemotortorqueclosedloopcommand.
